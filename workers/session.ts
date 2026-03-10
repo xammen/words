@@ -28,6 +28,8 @@ type ClientMessage =
   | { type: 'start' }
   | { type: 'finish' }
   | { type: 'submit'; text: string }
+  | { type: 'reveal-result'; participantId: string }
+  | { type: 'reveal-all' }
 
 type ServerMessage =
   | { type: 'session-created'; code: string; session: Session }
@@ -37,7 +39,24 @@ type ServerMessage =
   | { type: 'state-changed'; state: SessionState }
   | { type: 'text-set'; text: string }
   | { type: 'submission-received'; participantId: string }
+  | { type: 'results-ready'; results: CorrectionResult[] }
+  | { type: 'result-revealed'; result: CorrectionResult }
   | { type: 'error'; message: string }
+
+interface CorrectionError {
+  word: string
+  expected: string
+  type: 'spelling' | 'grammar' | 'accent' | 'punctuation'
+  position: number
+}
+
+interface CorrectionResult {
+  participantId: string
+  participantName: string
+  score: number
+  errors: CorrectionError[]
+  revealed: boolean
+}
 
 interface ConnectedClient {
   ws: WebSocket
@@ -54,6 +73,77 @@ function generateCode(): string {
   return code
 }
 
+// Compare texts and calculate correction result
+function compareTexts(
+  original: string, 
+  submitted: string, 
+  participantId: string, 
+  participantName: string
+): CorrectionResult {
+  // Normalize: lowercase, remove punctuation for comparison
+  const normalize = (s: string) => s.toLowerCase().replace(/[.,!?;:'"]/g, '')
+  const originalWords = original.split(/\s+/).filter(w => w.length > 0)
+  const submittedWords = submitted.split(/\s+/).filter(w => w.length > 0)
+  
+  const errors: CorrectionError[] = []
+  let correctCount = 0
+  
+  // Simple word-by-word comparison
+  const maxLen = Math.max(originalWords.length, submittedWords.length)
+  
+  for (let i = 0; i < maxLen; i++) {
+    const expected = originalWords[i] || ''
+    const actual = submittedWords[i] || ''
+    
+    if (normalize(expected) === normalize(actual)) {
+      if (expected) correctCount++
+    } else if (!expected) {
+      // Extra word added
+      errors.push({
+        word: actual,
+        expected: '(rien)',
+        type: 'spelling',
+        position: i
+      })
+    } else if (!actual) {
+      // Word missing
+      errors.push({
+        word: '(manquant)',
+        expected: expected,
+        type: 'spelling',
+        position: i
+      })
+    } else {
+      // Wrong word - detect error type
+      const expectedNorm = normalize(expected)
+      const actualNorm = normalize(actual)
+      
+      // Check if it's an accent error
+      const removeAccents = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      const isAccentError = removeAccents(actualNorm) === removeAccents(expectedNorm) && actualNorm !== expectedNorm
+      
+      errors.push({
+        word: actual,
+        expected: expected,
+        type: isAccentError ? 'accent' : 'spelling',
+        position: i
+      })
+    }
+  }
+  
+  // Calculate score (percentage of correct words)
+  const totalWords = originalWords.length || 1
+  const score = Math.round((correctCount / totalWords) * 100)
+  
+  return {
+    participantId,
+    participantName,
+    score,
+    errors,
+    revealed: false
+  }
+}
+
 export class SessionDO {
   state: DurableObjectState
   clients: Map<WebSocket, ConnectedClient>
@@ -63,6 +153,7 @@ export class SessionDO {
     text: string
     readerId: string | null
     submissions: Map<string, string>
+    results: CorrectionResult[]
     createdAt: number
   } | null
 
@@ -126,6 +217,12 @@ export class SessionDO {
       case 'submit':
         await this.handleSubmit(ws, msg.text)
         break
+      case 'reveal-result':
+        await this.handleRevealResult(ws, msg.participantId)
+        break
+      case 'reveal-all':
+        await this.handleRevealAll(ws)
+        break
     }
   }
 
@@ -140,6 +237,7 @@ export class SessionDO {
       text: '',
       readerId: participantId,
       submissions: new Map(),
+      results: [],
       createdAt: now,
     }
 
@@ -229,6 +327,90 @@ export class SessionDO {
 
     this.sessionData.state = 'finished'
     this.broadcast({ type: 'state-changed', state: 'finished' })
+
+    // Compute corrections after a short delay to allow last submissions
+    setTimeout(() => this.computeCorrections(), 2000)
+  }
+
+  computeCorrections() {
+    if (!this.sessionData) return
+
+    const original = this.sessionData.text
+    const results: CorrectionResult[] = []
+
+    // Get participant names from connected clients
+    const participantNames = new Map<string, string>()
+    for (const client of this.clients.values()) {
+      participantNames.set(client.participant.id, client.participant.name)
+    }
+
+    // Compare each submission with original
+    for (const [participantId, submittedText] of this.sessionData.submissions) {
+      const name = participantNames.get(participantId) || 'Inconnu'
+      const result = compareTexts(original, submittedText, participantId, name)
+      results.push(result)
+    }
+
+    // Store results
+    this.sessionData.results = results
+
+    // Send results to reader only
+    this.broadcastToReaders({ type: 'results-ready', results })
+  }
+
+  async handleRevealResult(ws: WebSocket, participantId: string) {
+    const client = this.clients.get(ws)
+    if (!client || !this.sessionData) return
+
+    // Only reader can reveal
+    if (client.participant.role !== 'reader') {
+      this.send(ws, { type: 'error', message: 'Only reader can reveal results' })
+      return
+    }
+
+    // Find the result
+    const result = this.sessionData.results.find(r => r.participantId === participantId)
+    if (!result) return
+
+    // Mark as revealed
+    result.revealed = true
+
+    // Send revealed result to the specific participant
+    for (const c of this.clients.values()) {
+      if (c.participant.id === participantId) {
+        this.send(c.ws, { type: 'result-revealed', result })
+        break
+      }
+    }
+
+    // Also update reader's view
+    this.broadcastToReaders({ type: 'results-ready', results: this.sessionData.results })
+  }
+
+  async handleRevealAll(ws: WebSocket) {
+    const client = this.clients.get(ws)
+    if (!client || !this.sessionData) return
+
+    // Only reader can reveal
+    if (client.participant.role !== 'reader') {
+      this.send(ws, { type: 'error', message: 'Only reader can reveal results' })
+      return
+    }
+
+    // Mark all as revealed and send to each participant
+    for (const result of this.sessionData.results) {
+      result.revealed = true
+      
+      for (const c of this.clients.values()) {
+        if (c.participant.id === result.participantId) {
+          this.send(c.ws, { type: 'result-revealed', result })
+          break
+        }
+      }
+    }
+
+    // Update reader's view
+    this.broadcastToReaders({ type: 'results-ready', results: this.sessionData.results })
   }
 
   async handleSubmit(ws: WebSocket, text: string) {

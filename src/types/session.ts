@@ -19,14 +19,21 @@ export interface Session {
   createdAt: number
 }
 
-// Messages Client -> Server
-export type ClientMessage = 
-  | { type: 'create'; name: string }
-  | { type: 'join'; code: string; name: string }
-  | { type: 'set-text'; text: string }
-  | { type: 'start' }
-  | { type: 'finish' }
-  | { type: 'submit'; text: string }
+// Correction Types
+export interface CorrectionError {
+  word: string
+  expected: string
+  type: 'spelling' | 'grammar' | 'accent' | 'punctuation'
+  position: number
+}
+
+export interface CorrectionResult {
+  participantId: string
+  participantName: string
+  score: number // 0-100
+  errors: CorrectionError[]
+  revealed: boolean
+}
 
 // Messages Server -> Client
 export type ServerMessage =
@@ -37,4 +44,17 @@ export type ServerMessage =
   | { type: 'state-changed'; state: SessionState }
   | { type: 'text-set'; text: string } // Pour le reader uniquement
   | { type: 'submission-received'; participantId: string }
+  | { type: 'results-ready'; results: CorrectionResult[] } // Reader only
+  | { type: 'result-revealed'; result: CorrectionResult } // Pour le participant concerné
   | { type: 'error'; message: string }
+
+// Messages Client -> Server
+export type ClientMessage = 
+  | { type: 'create'; name: string }
+  | { type: 'join'; code: string; name: string }
+  | { type: 'set-text'; text: string }
+  | { type: 'start' }
+  | { type: 'finish' }
+  | { type: 'submit'; text: string }
+  | { type: 'reveal-result'; participantId: string } // Reader only
+  | { type: 'reveal-all' } // Reader only
