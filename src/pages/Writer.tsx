@@ -3,6 +3,7 @@ import { useParams, useSearchParams, useNavigate } from 'react-router-dom'
 import { useState, useEffect, useRef } from 'react'
 import { StatusBar } from '../components/StatusBar'
 import { WritingArea } from '../components/WritingArea'
+import { Results } from '../components/Results'
 import { useSession } from '../lib/ws'
 
 export default function Writer() {
@@ -11,7 +12,7 @@ export default function Writer() {
   const navigate = useNavigate()
   const name = searchParams.get('name') || 'Anonyme'
   
-  const { session, error, connected, joinSession, submitText, disconnect } = useSession()
+  const { session, error, connected, myResult, joinSession, submitText, disconnect } = useSession()
   const [text, setText] = useState('')
   const [hasSubmitted, setHasSubmitted] = useState(false)
   const previousStateRef = useRef(session?.state)
@@ -94,6 +95,15 @@ export default function Writer() {
     )
   }
 
+  // Show results when revealed
+  if (myResult) {
+    return (
+      <div className="min-h-screen bg-black flex flex-col items-center justify-center p-8">
+        <Results result={myResult} />
+      </div>
+    )
+  }
+
   return (
     <div className="min-h-screen bg-black flex flex-col">
       <AnimatePresence mode="wait">
@@ -132,16 +142,21 @@ export default function Writer() {
         disabled={disabled}
       />
       
-      {/* Submission confirmation */}
+      {/* Waiting for results */}
       <AnimatePresence>
-        {hasSubmitted && state === 'finished' && (
+        {hasSubmitted && state === 'finished' && !myResult && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="fixed bottom-8 left-1/2 -translate-x-1/2 bg-green-500/20 border border-green-500/50 text-green-400 px-6 py-3 rounded-lg"
+            className="fixed bottom-8 left-1/2 -translate-x-1/2 bg-zinc-800 border border-zinc-700 text-zinc-300 px-6 py-3 rounded-lg flex items-center gap-3"
           >
-            ✓ Texte envoyé avec succès
+            <motion.div
+              className="w-4 h-4 border-2 border-zinc-400 border-t-transparent rounded-full"
+              animate={{ rotate: 360 }}
+              transition={{ repeat: Infinity, duration: 1, ease: 'linear' }}
+            />
+            En attente de la correction...
           </motion.div>
         )}
       </AnimatePresence>
