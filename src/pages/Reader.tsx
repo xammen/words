@@ -5,6 +5,7 @@ import { SessionCode } from '../components/SessionCode'
 import { ParticipantList } from '../components/ParticipantList'
 import { TextDisplay } from '../components/TextDisplay'
 import { Leaderboard } from '../components/Leaderboard'
+import { fadeIn, slideUp, buttonHover } from '../lib/animations'
 
 type ReaderState = 'name' | 'setup' | 'active' | 'finished'
 
@@ -60,11 +61,13 @@ export default function Reader() {
   // Name input state
   if (localState === 'name') {
     return (
-      <div className="min-h-screen bg-black flex flex-col items-center justify-center gap-8 p-8">
+      <motion.div 
+        className="min-h-screen bg-black flex flex-col items-center justify-center gap-6 md:gap-8 p-4 md:p-8"
+        {...fadeIn}
+      >
         <motion.h1 
-          className="text-4xl font-bold text-white"
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
+          className="text-2xl md:text-4xl font-bold text-white text-center"
+          {...slideUp}
         >
           Créer une dictée
         </motion.h1>
@@ -74,7 +77,7 @@ export default function Reader() {
           value={name}
           onChange={e => setName(e.target.value)}
           placeholder="Votre nom"
-          className="text-2xl text-center bg-gray-900 text-white p-4 rounded-lg border-2 border-gray-700 focus:border-white outline-none w-80"
+          className="text-xl md:text-2xl text-center bg-gray-900 text-white p-4 rounded-lg border-2 border-gray-700 focus:border-white outline-none w-full max-w-80 min-h-[48px]"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           autoFocus
@@ -84,41 +87,47 @@ export default function Reader() {
         <motion.button
           onClick={handleCreateSession}
           disabled={!name.trim()}
-          className="px-8 py-4 bg-white text-black text-xl font-semibold rounded-lg disabled:opacity-50"
-          whileHover={{ scale: name.trim() ? 1.05 : 1 }}
-          whileTap={{ scale: name.trim() ? 0.95 : 1 }}
+          className="px-8 py-4 bg-white text-black text-lg md:text-xl font-semibold rounded-lg disabled:opacity-50 min-h-[48px]"
+          {...buttonHover}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
         >
           Créer la session
         </motion.button>
-      </div>
+      </motion.div>
     )
   }
 
   // Main interface (setup, active, finished)
   return (
-    <div className="min-h-screen bg-black flex">
-      {/* Sidebar */}
+    <motion.div 
+      className="min-h-screen bg-black flex flex-col md:flex-row"
+      {...fadeIn}
+    >
+      {/* Sidebar - becomes header on mobile */}
       <motion.aside 
-        className="w-80 border-r border-gray-800 p-6 flex flex-col gap-8"
+        className="w-full md:w-80 border-b md:border-b-0 md:border-r border-gray-800 p-4 md:p-6 flex flex-col gap-4 md:gap-8"
         initial={{ x: -100, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
       >
-        {/* Session Code */}
-        {session && <SessionCode code={session.code} />}
-        
-        {/* Connection status */}
-        <div className="flex items-center gap-2">
-          <div className={`w-3 h-3 rounded-full ${connected ? 'bg-green-500' : 'bg-red-500'}`} />
-          <span className="text-gray-400 text-sm">
-            {connected ? 'Connecté' : 'Déconnecté'}
-          </span>
+        {/* Session Code + Status row on mobile */}
+        <div className="flex flex-row md:flex-col gap-4 md:gap-8 items-center md:items-stretch">
+          {session && <SessionCode code={session.code} />}
+          
+          {/* Connection status */}
+          <div className="flex items-center gap-2">
+            <div className={`w-3 h-3 rounded-full ${connected ? 'bg-green-500' : 'bg-red-500'}`} />
+            <span className="text-gray-400 text-sm">
+              {connected ? 'Connecté' : 'Déconnecté'}
+            </span>
+          </div>
         </div>
 
-        {/* Participants */}
-        <ParticipantList participants={writers} />
+        {/* Participants - hidden on mobile in setup/active, show in finished */}
+        <div className={`${localState === 'finished' ? 'block' : 'hidden md:block'}`}>
+          <ParticipantList participants={writers} />
+        </div>
 
         {/* Error display */}
         {error && (
@@ -137,9 +146,8 @@ export default function Reader() {
             <motion.button
               onClick={handleStart}
               disabled={!text.trim() || writers.length === 0}
-              className="w-full py-4 bg-green-600 text-white text-lg font-semibold rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
-              whileHover={{ scale: text.trim() && writers.length > 0 ? 1.02 : 1 }}
-              whileTap={{ scale: text.trim() && writers.length > 0 ? 0.98 : 1 }}
+              className="w-full py-4 bg-green-600 text-white text-lg font-semibold rounded-lg disabled:opacity-50 disabled:cursor-not-allowed min-h-[48px]"
+              {...buttonHover}
             >
               Commencer
             </motion.button>
@@ -148,9 +156,8 @@ export default function Reader() {
           {localState === 'active' && (
             <motion.button
               onClick={handleFinish}
-              className="w-full py-4 bg-red-600 text-white text-lg font-semibold rounded-lg"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
+              className="w-full py-4 bg-red-600 text-white text-lg font-semibold rounded-lg min-h-[48px]"
+              {...buttonHover}
             >
               Terminer
             </motion.button>
@@ -169,21 +176,21 @@ export default function Reader() {
       </motion.aside>
 
       {/* Main content */}
-      <main className="flex-1 p-12 flex flex-col">
+      <main className="flex-1 p-4 md:p-8 lg:p-12 flex flex-col min-h-[50vh] md:min-h-0">
         {localState === 'setup' && (
           <motion.div 
             className="flex-1 flex flex-col gap-4"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
           >
-            <label className="text-gray-400 text-lg">
+            <label className="text-gray-400 text-base md:text-lg">
               Texte de la dictée
             </label>
             <textarea
               value={text}
               onChange={e => setText(e.target.value)}
               placeholder="Entrez le texte que les participants devront écrire..."
-              className="flex-1 bg-gray-900 text-white text-xl p-6 rounded-lg border-2 border-gray-700 focus:border-white outline-none resize-none leading-relaxed"
+              className="flex-1 min-h-[200px] bg-gray-900 text-white text-lg md:text-xl p-4 md:p-6 rounded-lg border-2 border-gray-700 focus:border-white outline-none resize-none leading-relaxed"
               autoFocus
             />
             <p className="text-gray-500 text-sm">
@@ -216,6 +223,6 @@ export default function Reader() {
           </motion.div>
         )}
       </main>
-    </div>
+    </motion.div>
   )
 }

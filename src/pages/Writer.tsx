@@ -5,6 +5,7 @@ import { StatusBar } from '../components/StatusBar'
 import { WritingArea } from '../components/WritingArea'
 import { Results } from '../components/Results'
 import { useSession } from '../lib/ws'
+import { fadeIn, scaleIn } from '../lib/animations'
 
 export default function Writer() {
   const { code } = useParams<{ code: string }>()
@@ -59,25 +60,30 @@ export default function Writer() {
   // Error state
   if (error) {
     return (
-      <div className="min-h-screen bg-black flex flex-col items-center justify-center gap-6 p-8">
+      <motion.div 
+        className="min-h-screen bg-black flex flex-col items-center justify-center gap-6 p-4 md:p-8"
+        {...fadeIn}
+      >
         <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
+          {...scaleIn}
           className="text-center"
         >
-          <div className="text-6xl mb-4">😕</div>
-          <h2 className="text-2xl text-white font-bold mb-2">Erreur</h2>
-          <p className="text-zinc-400 mb-4">{error}</p>
-          <p className="text-zinc-500 text-sm">Redirection vers l'accueil...</p>
+          <div className="text-5xl md:text-6xl mb-4">😕</div>
+          <h2 className="text-xl md:text-2xl text-white font-bold mb-2">Erreur</h2>
+          <p className="text-zinc-400 mb-4 text-sm md:text-base">{error}</p>
+          <p className="text-zinc-500 text-xs md:text-sm">Redirection vers l'accueil...</p>
         </motion.div>
-      </div>
+      </motion.div>
     )
   }
   
   // Connecting state
   if (!connected && !session) {
     return (
-      <div className="min-h-screen bg-black flex flex-col items-center justify-center gap-6 p-8">
+      <motion.div 
+        className="min-h-screen bg-black flex flex-col items-center justify-center gap-6 p-4 md:p-8"
+        {...fadeIn}
+      >
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -88,24 +94,30 @@ export default function Writer() {
             animate={{ rotate: 360 }}
             transition={{ repeat: Infinity, duration: 1, ease: 'linear' }}
           />
-          <p className="text-white text-lg">Connexion à la session...</p>
+          <p className="text-white text-base md:text-lg">Connexion à la session...</p>
           <p className="text-zinc-500 font-mono mt-2">{code}</p>
         </motion.div>
-      </div>
+      </motion.div>
     )
   }
 
   // Show results when revealed
   if (myResult) {
     return (
-      <div className="min-h-screen bg-black flex flex-col items-center justify-center p-8">
+      <motion.div 
+        className="min-h-screen bg-black flex flex-col items-center justify-center p-4 md:p-8"
+        {...fadeIn}
+      >
         <Results result={myResult} />
-      </div>
+      </motion.div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-black flex flex-col">
+    <motion.div 
+      className="min-h-screen bg-black flex flex-col"
+      {...fadeIn}
+    >
       <AnimatePresence mode="wait">
         <motion.div
           key={state}
@@ -118,7 +130,7 @@ export default function Writer() {
       </AnimatePresence>
       
       <motion.div 
-        className="mt-16 px-4 text-center text-zinc-500"
+        className="mt-12 md:mt-16 px-4 text-center text-zinc-500 text-sm md:text-base"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
       >
@@ -149,7 +161,7 @@ export default function Writer() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="fixed bottom-8 left-1/2 -translate-x-1/2 bg-zinc-800 border border-zinc-700 text-zinc-300 px-6 py-3 rounded-lg flex items-center gap-3"
+            className="fixed bottom-4 md:bottom-8 left-4 right-4 md:left-1/2 md:right-auto md:-translate-x-1/2 bg-zinc-800 border border-zinc-700 text-zinc-300 px-4 md:px-6 py-3 rounded-lg flex items-center justify-center gap-3 text-sm md:text-base"
           >
             <motion.div
               className="w-4 h-4 border-2 border-zinc-400 border-t-transparent rounded-full"
@@ -160,6 +172,6 @@ export default function Writer() {
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </motion.div>
   )
 }
