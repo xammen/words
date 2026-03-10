@@ -8,7 +8,7 @@
 **Plans:** 2 plans
 
 Plans:
-- [ ] 01-01-PLAN.md — Scaffold React + Vite + Motion + Tailwind
+- [x] 01-01-PLAN.md — Scaffold React + Vite + Motion + Tailwind (2026-03-10)
 - [ ] 01-02-PLAN.md — Durable Objects backend setup
 
 ---
