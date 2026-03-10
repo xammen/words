@@ -29,7 +29,7 @@ Plans:
 **Plans:** 1/1 plans complete
 
 Plans:
-- [ ] 03-01-PLAN.md — Routing, pages Home/Reader, composants UI, intégration WebSocket
+- [x] 03-01-PLAN.md — Routing, pages Home/Reader, composants UI, intégration WebSocket (2026-03-10)
 
 ---
 
@@ -39,17 +39,17 @@ Plans:
 **Plans:** 1/1 plans complete
 
 Plans:
-- [ ] 04-01-PLAN.md — Modal join, zone écriture, intégration WebSocket Writer
+- [x] 04-01-PLAN.md — Modal join, zone écriture, intégration WebSocket Writer (2026-03-10)
 
 ---
 
 ### Phase 05: Correction & Résultats
 **Goal:** Système de correction IA et affichage des résultats
 **Requirements:** [CORRECT-01] Appel API LLM pour correction, [CORRECT-02] Calcul score/erreurs, [CORRECT-03] Vue classement prof, [CORRECT-04] Révélation individuelle aux participants
-**Plans:** 1 plan
+**Plans:** 1/1 plans complete
 
 Plans:
-- [ ] 05-01-PLAN.md — Correction algorithmique, classement Reader, résultats participants
+- [x] 05-01-PLAN.md — Correction algorithmique, classement Reader, résultats participants (2026-03-10)
 
 ---
 

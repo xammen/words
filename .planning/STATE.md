@@ -3,26 +3,26 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 current_plan: Complete (1/1)
-status: Ready for Phase 05
-stopped_at: Completed 04-01-PLAN.md
-last_updated: "2026-03-10T21:27:06.640Z"
+status: Ready for Phase 06
+stopped_at: Completed 05-01-PLAN.md
+last_updated: "2026-03-10T21:35:30Z"
 progress:
   total_phases: 6
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 7
-  completed_plans: 5
+  completed_plans: 6
 ---
 
 # Project State
 
 ## Current Position
 - **Milestone:** 1 - MVP Fonctionnel
-- **Phase:** 04 - Participant Interface
+- **Phase:** 05 - Correction Results
 - **Current Plan:** Complete (1/1)
-- **Status:** Ready for Phase 05
+- **Status:** Ready for Phase 06
 
 ## Progress
-`[███████░░░]` 5/7 plans complete (71%)
+`[████████░░]` 6/7 plans complete (86%)
 
 ## Decisions
 - [x] Stack: React + Vite + Framer Motion + Tailwind
@@ -39,6 +39,8 @@ progress:
 - [x] Text animation at 800ms per word (~75 wpm) (03-01)
 - [x] Auto-submit text on session finish (04-01)
 - [x] Disable textarea during waiting/finished states (04-01)
+- [x] Word-by-word correction with accent detection (05-01)
+- [x] Reveal flow: reader controls score visibility (05-01)
 
 ## Pending Decisions
 - [ ] Choix police typographique (grande, lisible)
@@ -56,10 +58,11 @@ _Aucun_
 | 02-01      | 2min     | 3     | 3     |
 | 03-01      | 2min     | 3     | 9     |
 | 04-01      | 2min     | 3     | 5     |
+| 05-01      | 7min     | 3     | 7     |
 
 ## Session
-- **Last:** 2026-03-10T21:27:00Z
-- **Stopped at:** Completed 04-01-PLAN.md
+- **Last:** 2026-03-10T21:35:30Z
+- **Stopped at:** Completed 05-01-PLAN.md
 
 ## Notes
 - Design minimaliste extrême prioritaire
