@@ -4,6 +4,7 @@ import { useSession } from '../lib/ws'
 import { SessionCode } from '../components/SessionCode'
 import { ParticipantList } from '../components/ParticipantList'
 import { TextDisplay } from '../components/TextDisplay'
+import { Leaderboard } from '../components/Leaderboard'
 
 type ReaderState = 'name' | 'setup' | 'active' | 'finished'
 
@@ -16,10 +17,13 @@ export default function Reader() {
     session, 
     connected, 
     error, 
+    results,
     createSession, 
     setText: sendText, 
     startSession, 
-    finishSession 
+    finishSession,
+    revealResult,
+    revealAll
   } = useSession()
 
   // Sync local state with session state
@@ -188,13 +192,27 @@ export default function Reader() {
           </motion.div>
         )}
 
-        {(localState === 'active' || localState === 'finished') && (
+        {localState === 'active' && (
           <motion.div 
             className="flex-1 flex items-center justify-center"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
           >
-            <TextDisplay text={text} isActive={localState === 'active'} />
+            <TextDisplay text={text} isActive={true} />
+          </motion.div>
+        )}
+
+        {localState === 'finished' && (
+          <motion.div 
+            className="flex-1"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+          >
+            <Leaderboard 
+              results={results}
+              onReveal={revealResult}
+              onRevealAll={revealAll}
+            />
           </motion.div>
         )}
       </main>

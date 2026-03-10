@@ -1,11 +1,13 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
-import type { ClientMessage, ServerMessage, Session, Participant } from '../types/session'
+import type { ClientMessage, ServerMessage, Session, Participant, CorrectionResult } from '../types/session'
 
 export function useSession() {
   const [session, setSession] = useState<Session | null>(null)
   const [me, setMe] = useState<Participant | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [connected, setConnected] = useState(false)
+  const [results, setResults] = useState<CorrectionResult[]>([])
+  const [myResult, setMyResult] = useState<CorrectionResult | null>(null)
   const wsRef = useRef<WebSocket | null>(null)
   const pendingMessageRef = useRef<ClientMessage | null>(null)
 
@@ -56,6 +58,14 @@ export function useSession() {
           
         case 'submission-received':
           // Could track submissions here if needed
+          break
+        
+        case 'results-ready':
+          setResults(msg.results)
+          break
+        
+        case 'result-revealed':
+          setMyResult(msg.result)
           break
           
         case 'error':
@@ -126,12 +136,22 @@ export function useSession() {
     send({ type: 'submit', text })
   }, [send])
 
+  const revealResult = useCallback((participantId: string) => {
+    send({ type: 'reveal-result', participantId })
+  }, [send])
+
+  const revealAll = useCallback(() => {
+    send({ type: 'reveal-all' })
+  }, [send])
+
   const disconnect = useCallback(() => {
     wsRef.current?.close()
     wsRef.current = null
     setSession(null)
     setMe(null)
     setConnected(false)
+    setResults([])
+    setMyResult(null)
   }, [])
 
   // Cleanup on unmount
@@ -147,6 +167,8 @@ export function useSession() {
     me,
     error,
     connected,
+    results,
+    myResult,
     
     // Actions
     createSession,
@@ -155,6 +177,8 @@ export function useSession() {
     startSession,
     finishSession,
     submitText,
+    revealResult,
+    revealAll,
     disconnect,
   }
 }
