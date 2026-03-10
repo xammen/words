@@ -26,7 +26,7 @@ Plans:
 ### Phase 03: Lecteur Interface
 **Goal:** Interface prof avec texte qui défile, contrôles de session
 **Requirements:** [READER-01] Saisie/import texte, [READER-02] Affichage texte défilant, [READER-03] Contrôles (start/pause/finish), [READER-04] Liste participants live
-**Plans:** 1 plan
+**Plans:** 1/1 plans complete
 
 Plans:
 - [ ] 03-01-PLAN.md — Routing, pages Home/Reader, composants UI, intégration WebSocket
