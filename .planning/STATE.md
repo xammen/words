@@ -1,10 +1,25 @@
+---
+gsd_state_version: 1.0
+milestone: v1.0
+milestone_name: milestone
+current_plan: Not started
+status: planning
+stopped_at: Completed 01-02-PLAN.md
+last_updated: "2026-03-10T21:07:21.660Z"
+progress:
+  total_phases: 6
+  completed_phases: 1
+  total_plans: 2
+  completed_plans: 2
+---
+
 # Project State
 
 ## Current Position
 - **Milestone:** 1 - MVP Fonctionnel
 - **Phase:** 01 - Foundation & Setup
-- **Current Plan:** Complete (01-01, 01-02 done)
-- **Status:** Phase Complete
+- **Current Plan:** Not started
+- **Status:** Ready to plan
 
 ## Progress
 `[==========]` 2/2 plans (Phase 01)
