@@ -1,5 +1,7 @@
 import { motion } from 'framer-motion'
 import type { CorrectionResult } from '../types/session'
+import { BlurReveal } from './ui/blur-reveal'
+import { Signature } from './ui/signature'
 
 export function Results({ result }: { result: CorrectionResult }) {
   const scoreColor = result.score >= 80 ? 'text-green-400' : 
@@ -9,18 +11,23 @@ export function Results({ result }: { result: CorrectionResult }) {
     <motion.div
       initial={{ scale: 0.8, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
-      className="text-center space-y-6"
+      className="text-center space-y-8"
     >
-      <motion.div
-        initial={{ scale: 0 }}
-        animate={{ scale: 1 }}
-        transition={{ type: 'spring', delay: 0.2 }}
-      >
+      {/* Signature avec le prénom */}
+      <Signature 
+        name={result.participantName} 
+        className="text-white mx-auto"
+        delay={0}
+        duration={1.2}
+      />
+      
+      {/* Score avec blur reveal */}
+      <BlurReveal delay={0.8} duration={0.6}>
         <p className="text-gray-400 text-lg mb-2">Ton score</p>
         <p className={`text-8xl font-bold ${scoreColor}`}>
           {result.score}%
         </p>
-      </motion.div>
+      </BlurReveal>
       
       {result.errors.length > 0 && (
         <motion.div
