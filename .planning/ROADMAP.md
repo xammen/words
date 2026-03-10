@@ -16,10 +16,10 @@ Plans:
 ### Phase 02: Session System
 **Goal:** Système de sessions avec codes (création, join, état partagé)
 **Requirements:** [SESSION-01] Création session avec code unique, [SESSION-02] Join via code, [SESSION-03] État temps réel via Durable Objects, [SESSION-04] Gestion participants
-**Plans:** 1 plan
+**Plans:** 1/1 plans complete
 
 Plans:
-- [ ] 02-01-PLAN.md — Types, protocole WebSocket, backend DO complet, client React
+- [x] 02-01-PLAN.md — Types, protocole WebSocket, backend DO complet, client React (2026-03-10)
 
 ---
 
