@@ -3,26 +3,26 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 current_plan: Complete (1/1)
-status: Ready for Phase 06
-stopped_at: Completed 05-01-PLAN.md
-last_updated: "2026-03-10T21:35:30Z"
+status: Milestone Complete
+stopped_at: Completed 06-01-PLAN.md
+last_updated: "2026-03-10T21:44:28Z"
 progress:
   total_phases: 6
-  completed_phases: 5
+  completed_phases: 6
   total_plans: 7
-  completed_plans: 6
+  completed_plans: 7
 ---
 
 # Project State
 
 ## Current Position
 - **Milestone:** 1 - MVP Fonctionnel
-- **Phase:** 05 - Correction Results
+- **Phase:** 06 - Polish & Deploy
 - **Current Plan:** Complete (1/1)
-- **Status:** Ready for Phase 06
+- **Status:** Milestone Complete
 
 ## Progress
-`[████████░░]` 6/7 plans complete (86%)
+`[██████████]` 7/7 plans complete (100%)
 
 ## Decisions
 - [x] Stack: React + Vite + Framer Motion + Tailwind
@@ -41,10 +41,12 @@ progress:
 - [x] Disable textarea during waiting/finished states (04-01)
 - [x] Word-by-word correction with accent detection (05-01)
 - [x] Reveal flow: reader controls score visibility (05-01)
+- [x] Inter font for UI, JetBrains Mono for code (06-01)
+- [x] Centralized animation presets for consistency (06-01)
+- [x] Mobile-first responsive with md: breakpoint (06-01)
+- [x] 48px minimum touch targets (06-01)
 
 ## Pending Decisions
-- [ ] Choix police typographique (grande, lisible)
-- [ ] Palette couleurs exacte
 - [ ] Format texte dictée (plain text vs markdown)
 
 ## Blockers
@@ -59,10 +61,11 @@ _Aucun_
 | 03-01      | 2min     | 3     | 9     |
 | 04-01      | 2min     | 3     | 5     |
 | 05-01      | 7min     | 3     | 7     |
+| 06-01      | 6min     | 4     | 10    |
 
 ## Session
-- **Last:** 2026-03-10T21:35:30Z
-- **Stopped at:** Completed 05-01-PLAN.md
+- **Last:** 2026-03-10T21:44:28Z
+- **Stopped at:** Completed 06-01-PLAN.md
 
 ## Notes
 - Design minimaliste extrême prioritaire
