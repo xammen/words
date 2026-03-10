@@ -36,7 +36,7 @@ Plans:
 ### Phase 04: Participant Interface  
 **Goal:** Interface élève avec zone d'écriture temps réel
 **Requirements:** [WRITER-01] Join screen avec code, [WRITER-02] Zone écriture plein écran, [WRITER-03] Sync état session, [WRITER-04] Blocage à la fin
-**Plans:** 1 plan
+**Plans:** 1/1 plans complete
 
 Plans:
 - [ ] 04-01-PLAN.md — Modal join, zone écriture, intégration WebSocket Writer
